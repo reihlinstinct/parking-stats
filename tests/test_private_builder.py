@@ -111,7 +111,7 @@ class PrivateBuilderTests(unittest.TestCase):
         target = self.private / path
         target.parent.mkdir(parents=True)
         outside = self.root / "outside.json"
-        outside.write_text('{}')
+        outside.write_text("{}")
         target.symlink_to(outside)
         self.write()
         with self.assertRaises(UnionError):
