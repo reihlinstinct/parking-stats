@@ -258,7 +258,10 @@ def build(
             raise UnionError("ledger_filed_date") from None
         record_path = row.get("metadata_record")
         if record_path:
-            if record_path != "reports/" + folder + "/report.json":
+            if record_path not in {
+                "reports/" + folder + "/report.json",
+                "municipal-reconciliation/" + folder + "/report.json",
+            }:
                 raise UnionError("ledger_record_path")
             # Validate referenced folder record but never execute it or infer
             # additional fields from arbitrary nested metadata.

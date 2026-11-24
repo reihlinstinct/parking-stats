@@ -114,3 +114,14 @@ Backend IDs are opaque strings, not a locally invented alphabet. Scope parsing
 follows the artifact toolkit's `Actions.Results:<run>:<job>` three-part format
 and additionally rejects empty or duplicate scopes. Invented underscore IDs
 are covered offline, as are empty/ambiguous scopes.
+
+### Reconciliation metadata
+
+A ledger row may reference exactly
+`municipal-reconciliation/<folder_id>/report.json` as an alternative to
+`reports/<folder_id>/report.json`. The folder must match the validated ledger
+identity. The fetcher materializes only that JSON regular file, never adjacent
+photos or executable content. The builder applies the same path rule and its
+normal symlink/size/JSON checks. Reconciliation metadata does not itself create
+a verified case-number join: the existing ledger reference rules and unresolved
+count remain unchanged. No record needs moving into a submission directory.

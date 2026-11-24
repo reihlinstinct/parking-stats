@@ -90,6 +90,33 @@ class PrivateBuilderTests(unittest.TestCase):
         self.assertEqual(p["case_identifiers"], 1)
         self.assertNotIn("rack1", json.dumps([p, f]))
 
+    def test_reconciliation_record_preserves_unresolved_identity(self):
+        path = "municipal-reconciliation/row1/report.json"
+        self.rows[0].update(metadata_record=path, municipal_ref="")
+        target = self.private / path
+        target.parent.mkdir(parents=True)
+        target.write_text('{"submission":{"no_refile":true}}')
+        self.write()
+        payload, _ = self.run_build()
+        self.assertEqual(payload["unresolved_rows"], 1)
+        self.assertEqual(payload["case_identifiers"], 1)
+        self.rows[0]["metadata_record"] = path.replace("row1", "other")
+        self.write()
+        with self.assertRaises(UnionError):
+            self.run_build()
+
+    def test_reconciliation_symlink_is_refused(self):
+        path = "municipal-reconciliation/row1/report.json"
+        self.rows[0]["metadata_record"] = path
+        target = self.private / path
+        target.parent.mkdir(parents=True)
+        outside = self.root / "outside.json"
+        outside.write_text('{}')
+        target.symlink_to(outside)
+        self.write()
+        with self.assertRaises(UnionError):
+            self.run_build()
+
     def test_overlap_and_stale_email(self):
         p, f = self.run_build()
         self.assertEqual(p["case_identifiers"], 1)
