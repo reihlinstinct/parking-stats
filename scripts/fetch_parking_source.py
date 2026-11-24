@@ -180,7 +180,10 @@ def required_paths(raw):
                 # parking statistics checkout; never materialize them.
                 continue
             if relative:
-                if relative != "reports/" + folder + "/report.json":
+                if relative not in {
+                    "reports/" + folder + "/report.json",
+                    "municipal-reconciliation/" + folder + "/report.json",
+                }:
                     raise ValueError
                 paths.add(relative)
         return sorted(paths)

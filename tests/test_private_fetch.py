@@ -473,6 +473,19 @@ class NarrowFetchTests(unittest.TestCase):
             ["reports/row/report.json"],
         )
 
+    def test_reconciliation_exact_path_only(self):
+        good = "municipal-reconciliation/row/report.json"
+        raw = "folder_id,metadata_record,ref_mapping\nrow," + good + ",pending\n"
+        self.assertEqual(MOD.required_paths(raw.encode()), [good])
+        for path in (
+            "municipal-reconciliation/other/report.json",
+            "municipal-reconciliation/row/original.jpg",
+            "municipal-reconciliation/row/../report.json",
+        ):
+            raw = "folder_id,metadata_record,ref_mapping\nrow," + path + ",pending\n"
+            with self.assertRaises(MOD.FetchError):
+                MOD.required_paths(raw.encode())
+
     def test_required_paths_skips_requests_family(self):
         # Non-parking record families (bicycle-rack requests etc.) share the
         # ledger; they are out of scope and must not fail or be materialized.
